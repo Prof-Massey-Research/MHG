@@ -116,29 +116,12 @@ pre code { background: none; padding: 0; color: inherit; }
 }
 .masthead__inner { display: flex; align-items: center; gap: 1.5rem; min-height: 4.05rem; }
 .brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; flex: 0 0 auto; }
-.brand__mark {
-  /* The stacked MHG lockup. It is set as a background on the existing <span> so
-     every page and build_nav.py keep their markup untouched; the "M" they still
-     carry is aria-hidden already and is zeroed out here. When the vector file
-     arrives, point the two image-set URLs at the .svg and nothing else moves. */
-  width: 78px; height: 92px; flex: 0 0 78px;
-  background-image: -webkit-image-set(url(../img/mhg-stacked.png) 1x,
-                                      url(../img/mhg-stacked@2x.png) 2x);
-  background-image: image-set(url(../img/mhg-stacked.png) 1x,
-                              url(../img/mhg-stacked@2x.png) 2x);
-  background-repeat: no-repeat; background-position: center; background-size: contain;
-  font-size: 0;
-}
+/* No logo while a designer redraws it. The <span> stays in every page, so the new
+   one goes in here; old rules: archive/masthead-logo-css-REMOVED.css */
+.brand__mark { display: none; }
 .brand__text { display: flex; flex-direction: column; line-height: 1.12; }
 .brand__name { font-family: var(--serif); font-size: 1.02rem; font-weight: 650; letter-spacing: -.015em; }
 .brand__sub { font-size: .655rem; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-mute); font-weight: 600; }
-
-/* On a phone the brand, the wordmark and the Menu button have to share about
-   280px. At the full 78px the mark pushes Menu off the screen and the nav
-   becomes unreachable, so below 600px the mark goes back to its original size. */
-@media (max-width: 600px) {
-  .brand__mark { width: 39px; height: 46px; flex: 0 0 39px; }
-}
 
 .tabs { display: flex; gap: .15rem; margin-left: auto; align-items: center; }
 .tabs a {
@@ -279,10 +262,8 @@ pre code { background: none; padding: 0; color: inherit; }
 .hstat {
   flex: 1 0 auto;               /* share any slack so the column ends flush */
   display: grid;
-  /* Wide enough for a paired value such as "57% / 69%" without it sitting
-     flush against the label. Single values simply sit in more space. */
-  grid-template-columns: 5.6rem 1fr;
-  gap: 0 1rem;
+  grid-template-columns: 3.9rem 1fr;   /* fits "1 in 4" */
+  gap: 0 .7rem;
   align-items: center;
   padding: .35rem 0;
   border-bottom: 1px solid var(--line);
@@ -314,6 +295,7 @@ pre code { background: none; padding: 0; color: inherit; }
     column-gap: 2rem; flex: none;
   }
   .hstat { display: block; padding: 1rem 0 1.05rem; }
+  .hstat:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* no empty slot */
   .hstat__num { display: block; font-size: 2rem; margin-bottom: .3rem; }
   .hstat__label { font-size: .9rem; line-height: 1.45; }
 }
@@ -322,7 +304,7 @@ pre code { background: none; padding: 0; color: inherit; }
 @media (max-width: 560px) {
   .hero__stats { grid-template-columns: 1fr; }
   .hstat { padding: .9rem 0 .95rem; }
-  .hstat--phone-hide { display: none; }   /* site.js picks two per visit */
+  .hstat--phone-hide { display: none; }   /* site.js keeps four per visit */
 }
 @media (max-width: 480px) {
   .logo--movember { height: 34px; }
@@ -431,6 +413,8 @@ pre code { background: none; padding: 0; color: inherit; }
 .panel-people li { margin: 0; display: flex; flex-direction: column; line-height: 1.3; }
 .ppl__name { font-family: var(--serif); font-size: 1.02rem; font-weight: 650; letter-spacing: -.01em; }
 .ppl__org  { font-size: .8rem; color: var(--ink-mute); margin-top: .12rem; }
+.ppl__org a { color: var(--brand-accent); text-decoration-color: var(--brand-soft); }
+.ppl__org a:hover { text-decoration-color: currentColor; }
 
 @media (max-width: 560px) {
   .panel-logos { gap: 1.5rem 1.8rem; }
@@ -1463,6 +1447,9 @@ main > section.section--tone:nth-of-type(odd) { background: var(--paper); }
 .footer a, .footer a:hover { color: #fff; }
 .footer__brand p { color: #fff; }
 .footer__fine { color: var(--brand-soft); border-top-color: rgba(255,255,255,.16); }
+/* Homepage disclaimer: quiet, but full-contrast text so it can be read. */
+.legal { padding-block: 1.3rem 1.5rem; font-size: .75rem; line-height: 1.5; color: var(--ink-soft); }
+.legal p { max-width: none; margin: 0; }
 
 /* ---------- print ---------- */
 @media print {

@@ -115,10 +115,10 @@
     });
   });
 
-  /* --- home stats: four of six on phones ------------------------------- */
-  /* Marks two stats at random on each visit; CSS hides the marked ones only at
-     phone width, so tablets and computers keep all six and a phone turned
-     sideways gets them back. Without JS nothing is marked and all six show. */
+  /* --- home stats: four at random on phones ---------------------------- */
+  /* Marks all but four stats at random on each visit; CSS hides the marked ones only at
+     phone width, so tablets and computers keep them all and a phone turned
+     sideways gets them back. Without JS nothing is marked and all show. */
   var hstats = document.querySelectorAll('.hero__stats .hstat');
   if (hstats.length > 4) {
     var order = Array.prototype.slice.call(hstats);
