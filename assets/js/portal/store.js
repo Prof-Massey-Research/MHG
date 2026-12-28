@@ -209,6 +209,9 @@ window.MHG_STORE = (function () {
       return Promise.resolve();
     },
 
+    /* Survey results only exist on the server. */
+    getCoachSurvey: function () { return Promise.resolve(null); },
+
     /* --- data portability --------------------------------------------- */
 
     /* Partners must be able to take their data out. Keep this in the Supabase

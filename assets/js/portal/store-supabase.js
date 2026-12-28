@@ -247,6 +247,22 @@
         .then(function (res) { fail(res.error, 'Could not clear this resource.'); });
     },
 
+    /* --- coach survey -------------------------------------------------- */
+
+    /* Newest group totals for the current organization, or null. Read only:
+       rows are loaded by the research team in the SQL editor. */
+    getCoachSurvey: function () {
+      var org = rememberedOrg();
+      if (!org) return Promise.resolve(null);
+      return db().from('survey_results').select('wave,data')
+        .eq('org_id', org).eq('survey_key', 'coach-literacy')
+        .order('collected_on', { ascending: false }).limit(1)
+        .then(function (res) {
+          fail(res.error, 'Could not load your survey results.');
+          return (res.data && res.data[0]) || null;
+        });
+    },
+
     /* --- data portability --------------------------------------------- */
 
     /* Partners must be able to take their data out. Part of the export and

@@ -20,6 +20,7 @@
   var Res = window.MHG_RESOURCES;
   var Mheap = window.MHG_MHEAP;
   var Ctrp  = window.MHG_CTRP;
+  var Survey = window.MHG_COACH_SURVEY;
   var MHEAP_KEY = Mheap ? Mheap.key : 'mheap';
 
   /* Both plan documents share one renderer: same block vocabulary, same print
@@ -59,7 +60,7 @@
   }
 
   var state = {
-    session: null, orgs: [], responses: {}, audit: {}, conduct: {}, res: {}, mheap: {}, ctrp: {},
+    session: null, orgs: [], responses: {}, audit: {}, conduct: {}, res: {}, mheap: {}, ctrp: {}, survey: null,
     view: requestedResource() || 'dashboard'
   };
 
@@ -224,23 +225,17 @@
     '</div>';
   }
 
-  function dashboardView() {
-    var frac = Ladder.programFraction(GROUPS, done);
-    var totalItems = 0, doneItems = 0;
-    GROUPS.forEach(function (g) {
-      var items = Ladder.allItems(g);
-      totalItems += items.length;
-      doneItems += items.filter(function (i) { return done(i.id); }).length;
-    });
-
+  /* Organization, account links and the two tabs. Shared by both tabs so the
+     organization menu works the same on each. */
+  function portalBar(tab) {
     var orgOptions = state.orgs.map(function (o) {
       return '<option value="' + esc(o.id) + '"' +
              (state.session.org && o.id === state.session.org.id ? ' selected' : '') +
              '>' + esc(o.name) + '</option>';
     }).join('');
 
-    var html = '' +
-    '<div class="portal-bar">' +
+    return '' +
+    '<div class="portal-bar noprint">' +
       '<div class="portal-bar__org">' +
         (state.orgs.length > 1
           ? '<label class="sr-only" for="org-switch">Organization</label>' +
@@ -253,6 +248,31 @@
         '<button class="linkish" id="signout-btn" type="button">Sign out</button>' +
       '</div>' +
     '</div>' +
+
+    (Survey
+      ? '<nav class="ptabs noprint" aria-label="Portal">' +
+          '<button type="button" id="back-dash"' + (tab === 'dashboard' ? ' aria-current="page"' : '') +
+            '>Your progress</button>' +
+          '<button type="button" data-open-resource="' + Survey.key + '"' +
+            (tab === Survey.key ? ' aria-current="page"' : '') + '>Coach survey</button>' +
+        '</nav>'
+      : '');
+  }
+
+  function surveyView() {
+    return portalBar(Survey.key) + Survey.view(state.session.org.name, state.survey);
+  }
+
+  function dashboardView() {
+    var frac = Ladder.programFraction(GROUPS, done);
+    var totalItems = 0, doneItems = 0;
+    GROUPS.forEach(function (g) {
+      var items = Ladder.allItems(g);
+      totalItems += items.length;
+      doneItems += items.filter(function (i) { return done(i.id); }).length;
+    });
+
+    var html = portalBar('dashboard') +
 
     '<section class="portal-hero">' +
       '<p class="eyebrow">Your progress</p>' +
@@ -1284,7 +1304,8 @@
   function render() {
     if (!state.session) { root.innerHTML = signedOutView(); return bind(); }
     if (!state.session.org) { root.innerHTML = needsOrgView(); return bind(); }
-    if (state.view === AUDIT_KEY && Audit) root.innerHTML = auditView();
+    if (Survey && state.view === Survey.key) root.innerHTML = surveyView();
+    else if (state.view === AUDIT_KEY && Audit) root.innerHTML = auditView();
     else if (state.view === CONDUCT_KEY && Conduct) root.innerHTML = conductView();
     else if (state.view === RES_KEY && Res) root.innerHTML = resView();
     else if (planFor(state.view)) { P = planFor(state.view); root.innerHTML = mheapView(); }
@@ -1692,7 +1713,13 @@
             .then(function () { return Store.getResponses('mheap'); })
             .then(function (m) { state.mheap = m; })
             .then(function () { return Store.getResponses('ctrp'); })
-            .then(function (c) { state.ctrp = c; });
+            .then(function (c) { state.ctrp = c; })
+            /* Its own catch: a survey problem must not take the whole portal down. */
+            .then(function () {
+              if (!Store.getCoachSurvey) return null;
+              return Store.getCoachSurvey().catch(function () { return { error: true }; });
+            })
+            .then(function (v) { state.survey = v; });
         });
       })
       .then(render)
